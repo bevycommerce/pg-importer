@@ -21,7 +21,13 @@ generate-password:
 get-connection-string:
 	@password=$$(sed -n 's/^ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1 | sed "s/^[\"']//; s/[\"']$$//" \
 		| sed 's/%/%25/g; s/@/%40/g; s/:/%3A/g; s|/|%2F|g; s/?/%3F/g; s/#/%23/g'); \
-	printf '%s\n' "postgresql://admin:$${password:-admin}@localhost:5432/mydatabase"
+	login="postgresql://admin:$${password:-admin}"; \
+	printf '%s\n' "$$login@localhost:5432/mydatabase"; \
+	if ip=$$(curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck | grep -Ex '[0-9.]+'); then \
+		printf '%s\n' "$$login@$$ip:5432/mydatabase"; \
+	else \
+		echo "Could not look up the public IP address." >&2; \
+	fi
 
 backup:
 	docker exec pg-importer-db-1 /usr/bin/pg_dump -U admin --clean mydatabase > backup.sql
