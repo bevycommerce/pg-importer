@@ -4,22 +4,21 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD:-admin}
       POSTGRES_DB: mydatabase
-    expose:
-      - "5432"
-    # ports:
-    #   - "5432:5432"
+    ports:
+      - "5432:5432"
     volumes:
       - ./data.dump:/docker-entrypoint-initdb.d/data.sql
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
 
   pgadmin:
     image: dpage/pgadmin4
     restart: unless-stopped
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      PGPASS_FILE: /pgpass
       PGADMIN_CONFIG_ENHANCED_SECURITY: 'False'
       PGADMIN_CONFIG_WTF_CSRF_ENABLED: 'False'
     ports:
@@ -28,7 +27,14 @@ services:
       - db
     volumes:
       - ./servers.json:/pgadmin4/servers.json
+      - ./preferences.json:/pgadmin4/preferences.json
       - pgadmin_data:/var/lib/pgadmin
+    configs:
+      - pgpass
+
+configs:
+  pgpass:
+    content: db:5432:*:admin:${ADMIN_PASSWORD:-admin}
 
 volumes:
   postgres_data:
