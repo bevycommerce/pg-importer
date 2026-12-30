@@ -21,13 +21,13 @@ generate-password:
 get-connection-string:
 	@password=$$(sed -n 's/^ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1 | sed "s/^[\"']//; s/[\"']$$//" \
 		| sed 's/%/%25/g; s/@/%40/g; s/:/%3A/g; s|/|%2F|g; s/?/%3F/g; s/#/%23/g; s/&/%26/g; s/+/%2B/g'); \
-	database="5432/mydatabase?user=admin&password=$${password:-admin}"; \
-	printf '%s\n' "jdbc:postgresql://localhost:$$database"; \
-	if ip=$$(curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck | grep -Ex '[0-9.]+'); then \
-		printf '%s\n' "jdbc:postgresql://$$ip:$$database"; \
-	else \
-		echo "Could not look up the public IP address." >&2; \
-	fi
+	password=$${password:-admin}; \
+	ip=$$(curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck | grep -Ex '[0-9.]+') \
+		|| echo "Could not look up the public IP address." >&2; \
+	echo "Standard (psql, DATABASE_URL):"; \
+	for host in localhost $$ip; do printf '%s\n' "postgresql://admin:$$password@$$host:5432/mydatabase"; done; \
+	echo "JDBC (DataGrip):"; \
+	for host in localhost $$ip; do printf '%s\n' "jdbc:postgresql://$$host:5432/mydatabase?user=admin&password=$$password"; done
 
 backup:
 	docker exec pg-importer-db-1 /usr/bin/pg_dump -U admin --clean mydatabase > backup.sql
