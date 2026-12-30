@@ -12,7 +12,7 @@ Go to `localhost:80` and log in with username `admin@admin.com` and password `ad
 
 Under `Servers`, click the arrow next to `Postgres` to connect. If no databases show up, close and reopen it.
 
-To connect with another client, run `make get-connection-string`. It prints one string for this machine (`localhost`) and one with its public IP address for connecting from elsewhere. Run `make generate-password` before the first `make up`, so the database isn't public with the password `admin`.
+To connect with another client, run `make get-connection-string`. It prints one JDBC string for this machine (`localhost`) and one with its public IP address for connecting from elsewhere. Run `make generate-password` before the first `make up`, so the database isn't public with the password `admin`.
 
 If the connection fails, run `make dblogsf` and wait for the a log that says `database system is ready to accept connections`, try again.
 
