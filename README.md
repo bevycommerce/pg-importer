@@ -4,11 +4,11 @@ Imports PostgreSQL dumps and makes them available for viewing.
 
 Make sure you have a file called `data.dump` in the top directory.
 
-Copy `.env.example` to `.env` and set `ADMIN_PASSWORD`.
+The password defaults to `admin`. To change it, copy `.env.example` to `.env` and set `ADMIN_PASSWORD`.
 
 Then run `make up`.
 
-Go to `localhost:80` and log in with username `admin@admin.com` and the password from `.env`.
+Go to `localhost:80` and log in with username `admin@admin.com` and password `admin`, or the one you set in `.env`.
 
 Under `Servers`, open the dropdown and enter the same password for the `Postgres` server, check `Save Password` if desired.
 
