@@ -4,7 +4,7 @@ Imports PostgreSQL dumps and makes them available for viewing.
 
 Make sure you have a file called `data.dump` in the top directory.
 
-The password defaults to `admin`. To change it, copy `.env.example` to `.env` and set `ADMIN_PASSWORD`.
+The password defaults to `admin`. To change it, run `make generate-password` to save a random one to `.env`, or copy `.env.example` to `.env` and set `ADMIN_PASSWORD` yourself.
 
 Then run `make up`.
 
