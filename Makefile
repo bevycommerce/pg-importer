@@ -1,4 +1,4 @@
-.PHONY: up down wipe reset generate-password
+.PHONY: up down wipe reset generate-password get-connection-string
 up:
 	docker compose up --build -d
 
@@ -17,6 +17,11 @@ generate-password:
 	password=$$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32); \
 	{ [ -z "$$other" ] || printf '%s\n' "$$other"; echo "ADMIN_PASSWORD=$$password"; } > .env
 	@echo "Saved a new ADMIN_PASSWORD to .env. It only applies to a new install (before the first 'make up', or after 'make wipe')."
+
+get-connection-string:
+	@password=$$(sed -n 's/^ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1 | sed "s/^[\"']//; s/[\"']$$//" \
+		| sed 's/%/%25/g; s/@/%40/g; s/:/%3A/g; s|/|%2F|g; s/?/%3F/g; s/#/%23/g'); \
+	printf '%s\n' "postgresql://admin:$${password:-admin}@localhost:5432/mydatabase"
 
 backup:
 	docker exec pg-importer-db-1 /usr/bin/pg_dump -U admin --clean mydatabase > backup.sql

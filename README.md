@@ -10,7 +10,9 @@ Then run `make up`.
 
 Go to `localhost:80` and log in with username `admin@admin.com` and password `admin`, or the one you set in `.env`.
 
-Under `Servers`, open the dropdown and enter the same password for the `Postgres` server, check `Save Password` if desired.
+Under `Servers`, click the arrow next to `Postgres` to connect. If no databases show up, close and reopen it.
+
+To connect with another client on the same machine, run `make get-connection-string`.
 
 If the connection fails, run `make dblogsf` and wait for the a log that says `database system is ready to accept connections`, try again.
 

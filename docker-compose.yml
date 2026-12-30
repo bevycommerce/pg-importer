@@ -6,10 +6,8 @@ services:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: ${ADMIN_PASSWORD:-admin}
       POSTGRES_DB: mydatabase
-    expose:
-      - "5432"
-    # ports:
-    #   - "5432:5432"
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./data.dump:/docker-entrypoint-initdb.d/data.sql
       - postgres_data:/var/lib/postgresql
@@ -20,6 +18,7 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      PGPASS_FILE: /pgpass
       PGADMIN_CONFIG_ENHANCED_SECURITY: 'False'
       PGADMIN_CONFIG_WTF_CSRF_ENABLED: 'False'
     ports:
@@ -29,6 +28,12 @@ services:
     volumes:
       - ./servers.json:/pgadmin4/servers.json
       - pgadmin_data:/var/lib/pgadmin
+    configs:
+      - pgpass
+
+configs:
+  pgpass:
+    content: db:5432:*:admin:${ADMIN_PASSWORD:-admin}
 
 volumes:
   postgres_data:
