@@ -27,6 +27,7 @@ services:
       - db
     volumes:
       - ./servers.json:/pgadmin4/servers.json
+      - ./preferences.json:/pgadmin4/preferences.json
       - pgadmin_data:/var/lib/pgadmin
     configs:
       - pgpass
