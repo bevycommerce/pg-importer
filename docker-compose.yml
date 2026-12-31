@@ -47,10 +47,8 @@ services:
     restart: unless-stopped
     ports:
       - "443:443"
-    volumes:
-      - ./caddy_data:/data
     environment:
-      MCP_HOST: ${MCP_HOST:-localhost}
+      MCP_HOST: ${MCP_HOST:-pga.bevy.dev}
       MCP_TOKEN: ${MCP_TOKEN:?run make up}
     configs:
       - source: caddyfile
@@ -62,11 +60,16 @@ configs:
   caddyfile:
     content: |
       {$$MCP_HOST}
-      @denied not header Authorization "Bearer {$$MCP_TOKEN}"
+      tls internal
+      @denied {
+        path /mcp
+        not header Authorization "Bearer {$$MCP_TOKEN}"
+      }
       respond @denied 401
-      reverse_proxy mcp:8000 {
+      reverse_proxy /mcp mcp:8000 {
         header_up Host localhost:8000
       }
+      reverse_proxy pgadmin:80
 
 volumes:
   postgres_data:

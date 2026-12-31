@@ -18,9 +18,13 @@ If the connection fails, run `make dblogsf` and wait for the a log that says `da
 
 ## Connect Claude
 
-`make up` also starts an MCP server that gives Claude full access to the database over HTTPS. Port 443 has to be open to the internet.
+`make up` also starts an MCP server that gives Claude full access to the database over HTTPS. It uses the hostname `pga.bevy.dev`, or the one you set as `MCP_HOST` in `.env`. pgAdmin is available there too.
 
-Run `make get-connection-string` and add the URL and header it prints to Claude as a custom connector. The hostname comes from the machine's public IP address. To use your own, set `MCP_HOST` in `.env`.
+1. In Cloudflare, point the hostname at this machine with the proxy on, and set the SSL mode to Full.
+2. Open port 443 on this machine.
+3. Run `make get-connection-string` and add the URL and header it prints to Claude as a custom connector.
+
+To switch servers without changing anything in Claude, point the hostname at the new server and copy `MCP_TOKEN` to its `.env`.
 
 Anyone with the token can change or delete everything, so keep it secret and run `make backup` before big changes.
 
