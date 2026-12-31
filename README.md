@@ -18,14 +18,9 @@ If the connection fails, run `make dblogsf` and wait for the a log that says `da
 
 ## Connect Claude
 
-`make mcp` runs an MCP server that gives Claude full access to the database over HTTPS. It can run on any machine with Docker.
+`make up` also starts an MCP server that gives Claude full access to the database over HTTPS. Port 443 has to be open to the internet.
 
-1. Point a hostname at that machine and open port 443.
-2. In `.env`, set `MCP_HOST` to the hostname, `MCP_TOKEN` to the output of `openssl rand -hex 32`, and `DATABASE_URL` to the public IP string from `make get-connection-string`.
-3. Run `make mcp`.
-4. In Claude, add `https://<MCP_HOST>/mcp` as a custom connector, with the header `Authorization: Bearer <MCP_TOKEN>`.
-
-To switch to another database server, change `DATABASE_URL` and run `make mcp` again.
+Run `make get-connection-string` and add the URL and header it prints to Claude as a custom connector. The hostname comes from the machine's public IP address. To use your own, set `MCP_HOST` in `.env`.
 
 Anyone with the token can change or delete everything, so keep it secret and run `make backup` before big changes.
 
