@@ -32,9 +32,38 @@ services:
     configs:
       - pgpass
 
+  mcp:
+    image: crystaldba/postgres-mcp:0.4.0
+    restart: unless-stopped
+    command: --transport=streamable-http --streamable-http-host=0.0.0.0
+    environment:
+      DATABASE_URI: postgresql://admin@db:5432/mydatabase
+      PGPASSWORD: ${ADMIN_PASSWORD:-admin}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      PUBLIC_IP: ${PUBLIC_IP:-127.0.0.1}
+    ports:
+      - "443:443"
+    volumes:
+      - ./caddy_data:/data
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
 configs:
   pgpass:
     content: db:5432:*:admin:${ADMIN_PASSWORD:-admin}
+  caddyfile:
+    content: |
+      {$$PUBLIC_IP}.sslip.io
+      @denied not header Authorization "Bearer {env.ADMIN_PASSWORD}"
+      respond @denied 401
+      request_header Host localhost:8000
+      reverse_proxy mcp:8000
 
 volumes:
   postgres_data:

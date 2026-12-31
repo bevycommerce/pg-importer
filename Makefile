@@ -1,6 +1,6 @@
 .PHONY: up down wipe reset generate-password get-connection-string
 up:
-	docker compose up --build -d
+	PUBLIC_IP=$$(curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck) docker compose up --build -d
 
 down:
 	docker compose down
@@ -19,15 +19,18 @@ generate-password:
 	@echo "Saved a new ADMIN_PASSWORD to .env. It only applies to a new install (before the first 'make up', or after 'make wipe')."
 
 get-connection-string:
-	@password=$$(sed -n 's/^ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1 | sed "s/^[\"']//; s/[\"']$$//" \
-		| sed 's/%/%25/g; s/@/%40/g; s/:/%3A/g; s|/|%2F|g; s/?/%3F/g; s/#/%23/g; s/&/%26/g; s/+/%2B/g'); \
+	@token=$$(sed -n 's/^ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1 | sed "s/^[\"']//; s/[\"']$$//"); \
+	password=$$(printf '%s' "$$token" | sed 's/%/%25/g; s/@/%40/g; s/:/%3A/g; s|/|%2F|g; s/?/%3F/g; s/#/%23/g; s/&/%26/g; s/+/%2B/g'); \
 	password=$${password:-admin}; \
 	ip=$$(curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck | grep -Ex '[0-9.]+') \
 		|| echo "Could not look up the public IP address." >&2; \
 	echo "Standard (psql, DATABASE_URL):"; \
 	for host in localhost $$ip; do printf '%s\n' "postgresql://admin:$$password@$$host:5432/mydatabase"; done; \
 	echo "JDBC (DataGrip):"; \
-	for host in localhost $$ip; do printf '%s\n' "jdbc:postgresql://$$host:5432/mydatabase?user=admin&password=$$password"; done
+	for host in localhost $$ip; do printf '%s\n' "jdbc:postgresql://$$host:5432/mydatabase?user=admin&password=$$password"; done; \
+	echo "Claude (custom connector):"; \
+	echo "https://$$ip.sslip.io/mcp"; \
+	printf '%s\n' "Authorization: Bearer $${token:-admin}"
 
 backup:
 	docker exec pg-importer-db-1 /usr/bin/pg_dump -U admin --clean mydatabase > backup.sql

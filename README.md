@@ -14,6 +14,8 @@ Under `Servers`, click the arrow next to `Postgres` to connect. If no databases 
 
 To connect with another client, run `make get-connection-string`. It prints standard and JDBC strings, each for this machine (`localhost`) and with its public IP address for connecting from elsewhere. Run `make generate-password` before the first `make up`, so the database isn't public with the password `admin`.
 
+To connect Claude, open port 443 and add the URL and header from `make get-connection-string` as a custom connector. This gives Claude full access to the database.
+
 If the connection fails, run `make dblogsf` and wait for the a log that says `database system is ready to accept connections`, try again.
 
 Enjoy viewing your data.
