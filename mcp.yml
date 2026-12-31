@@ -1,0 +1,32 @@
+name: pg-mcp
+
+services:
+  mcp:
+    image: crystaldba/postgres-mcp:0.4.0
+    restart: unless-stopped
+    command: --access-mode=unrestricted --transport=streamable-http --streamable-http-host=0.0.0.0 --allowed-hosts=${MCP_HOST:?}
+    environment:
+      DATABASE_URI: ${DATABASE_URL:?}
+      PGSSLMODE: require
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
+configs:
+  caddyfile:
+    content: |
+      ${MCP_HOST:?}
+      @denied not header Authorization "Bearer ${MCP_TOKEN:?}"
+      respond @denied 401
+      reverse_proxy mcp:8000
+
+volumes:
+  caddy_data:

@@ -1,4 +1,4 @@
-.PHONY: up down wipe reset generate-password get-connection-string
+.PHONY: up down wipe reset generate-password get-connection-string mcp
 up:
 	docker compose up --build -d
 
@@ -28,6 +28,9 @@ get-connection-string:
 	for host in localhost $$ip; do printf '%s\n' "postgresql://admin:$$password@$$host:5432/mydatabase"; done; \
 	echo "JDBC (DataGrip):"; \
 	for host in localhost $$ip; do printf '%s\n' "jdbc:postgresql://$$host:5432/mydatabase?user=admin&password=$$password"; done
+
+mcp:
+	docker compose -f mcp.yml up -d
 
 backup:
 	docker exec pg-importer-db-1 /usr/bin/pg_dump -U admin --clean mydatabase > backup.sql
