@@ -1,6 +1,11 @@
 .PHONY: up down wipe reset generate-password generate-mcp-token get-connection-string
+
+# MCP_HOST from .env, or a hostname that points to this machine's public IP address.
+mcp_host = sed -n 's/^MCP_HOST=//p' .env | grep . \
+	|| curl -4fsS --max-time 10 https://hooks.bevycommerce.com/healthcheck | grep -Ex '[0-9.]+' | tr . - | sed 's/$$/.sslip.io/'
+
 up: generate-mcp-token
-	docker compose up --build -d
+	MCP_HOST="$$($(mcp_host))" docker compose up --build -d
 
 down:
 	docker compose down
@@ -33,9 +38,9 @@ get-connection-string: generate-mcp-token
 	for host in localhost $$ip; do printf '%s\n' "postgresql://admin:$$password@$$host:5432/mydatabase"; done; \
 	echo "JDBC (DataGrip):"; \
 	for host in localhost $$ip; do printf '%s\n' "jdbc:postgresql://$$host:5432/mydatabase?user=admin&password=$$password"; done; \
-	host=$$(sed -n 's/^MCP_HOST=//p' .env | tail -n 1); \
+	host=$$($(mcp_host)); \
 	echo "Claude (custom connector):"; \
-	echo "URL: https://$${host:-pga.bevy.dev}/mcp"; \
+	echo "URL: https://$${host:-localhost}/mcp"; \
 	echo "Header: Authorization: Bearer $$(sed -n 's/^MCP_TOKEN=//p' .env | tail -n 1)"
 
 backup:
